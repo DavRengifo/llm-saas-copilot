@@ -35,5 +35,5 @@ def health_check():
     return {
         "status": "ok",
         "version": "1.0.0",
-        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "model": os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),
     }
