@@ -8,7 +8,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?logo=openai&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--5.4--mini-412991?logo=openai&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ---
@@ -141,7 +141,7 @@ llm-saas-copilot/
 |---|---|---|
 | Web framework | **FastAPI** | Async, automatic OpenAPI docs, Pydantic integration |
 | Data validation | **Pydantic v2** | Strict schema enforcement on both input and LLM output |
-| LLM provider | **OpenAI SDK** (`gpt-4o-mini`) | Fast, cheap, strong instruction following |
+| LLM provider | **OpenAI SDK** (`gpt-5.4-mini`) | Fast, cheap, strong instruction following |
 | Server | **Uvicorn** (ASGI) | Production-grade async server |
 | Testing | **pytest + httpx** | Mocked LLM calls, full route coverage |
 
@@ -152,6 +152,27 @@ llm-saas-copilot/
 | Language | **TypeScript** | End-to-end type safety between API and UI |
 | Build tool | **Vite** | Sub-second HMR, native ESM |
 | Testing | **Vitest + Testing Library** | Same toolchain as Vite, DOM testing |
+
+---
+
+## Model choice
+
+`gpt-4o-mini` is retired on January 14, 2027, so the backend now defaults to `gpt-5.4-mini` (snapshot `gpt-5.4-mini-2026-03-17`). It is still configurable through `OPENAI_MODEL`.
+
+**Benchmark (December 2026).** One French example per tool, run 3 times per model with the production prompts and parameters (`temperature=0.3`, `max_completion_tokens=1500`). Duration is the median of the 3 runs. Cost per call uses $0.15 / $0.60 per million input / output tokens for `gpt-4o-mini` and $0.75 / $4.50 for `gpt-5.4-mini`.
+
+| Tool | Model | Median duration | Valid JSON | Cost per call |
+|---|---|---|---|---|
+| Customer feedback | `gpt-4o-mini` | 2.9 s | 3/3 | $0.00016 |
+| | `gpt-5.4-mini` | 1.7 s | 3/3 | $0.00108 |
+| Document summary | `gpt-4o-mini` | 4.9 s | 3/3 | $0.00029 |
+| | `gpt-5.4-mini` | 2.7 s | 3/3 | $0.00227 |
+| Entity extraction | `gpt-4o-mini` | 1.9 s | 3/3 | $0.00012 |
+| | `gpt-5.4-mini` | 1.1 s | 3/3 | $0.00072 |
+
+`gpt-5.4-mini` was about 1.8× faster and slightly more accurate on all three tools: it caught a decision and a date that `gpt-4o-mini` missed. It costs 6 to 8× more per call, which is still about $0.002 per analysis.
+
+`temperature=0.3` only works while `reasoning_effort` stays at its default, `"none"`; with any other effort the API returns a 400 error.
 
 ---
 
@@ -220,7 +241,7 @@ All endpoints under `/analyze` require the `X-API-Key` header.
 Returns server status. No authentication required.
 
 ```json
-{ "status": "ok", "version": "1.0.0", "model": "gpt-4o-mini" }
+{ "status": "ok", "version": "1.0.0", "model": "gpt-5.4-mini" }
 ```
 
 ---
@@ -308,7 +329,7 @@ Extracts structured entities from any text.
 | Variable | Required | Description |
 |---|---|---|
 | `OPENAI_API_KEY` | ✅ | Your OpenAI secret key |
-| `OPENAI_MODEL` | Optional | Model name (default: `gpt-4o-mini`) |
+| `OPENAI_MODEL` | Optional | Model name (default: `gpt-5.4-mini`) |
 | `APP_ENV` | Optional | `development` or `production` |
 | `API_SECRET_KEY` | ✅ | Secret key clients must send as `X-API-Key` |
 
@@ -348,7 +369,7 @@ Three layers of protection are implemented to prevent abuse and unexpected OpenA
 | Layer | Mechanism | Value |
 |---|---|---|
 | **Input limit** | Pydantic `max_length` on all text fields | 100 000 chars (~30 pages) |
-| **Output limit** | `max_tokens` on every OpenAI call | 1 500 tokens |
+| **Output limit** | `max_completion_tokens` on every OpenAI call | 1 500 tokens |
 | **Rate limiting** | `slowapi` — per IP, applies to all `/analyze` routes | 20 requests/minute |
 
 **Recommended: set a monthly spend limit in your OpenAI project** (Settings → Limits → Edit spend limit). This is the safest backstop — OpenAI stops accepting requests once the cap is reached, regardless of what the code does. A $10/month cap is more than sufficient for a portfolio project.
@@ -376,7 +397,7 @@ Three layers of protection are implemented to prevent abuse and unexpected OpenA
 1. Import the GitHub repo in [Railway](https://railway.app)
 2. Set root directory to `backend`
 3. Set start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-4. Add environment variables: `OPENAI_API_KEY`, `API_SECRET_KEY`, `OPENAI_MODEL=gpt-4o-mini`
+4. Add environment variables: `OPENAI_API_KEY`, `API_SECRET_KEY`, `OPENAI_MODEL=gpt-5.4-mini`
 5. (Optional) Add custom domain in Railway → Networking
 
 ---

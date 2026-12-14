@@ -5,7 +5,7 @@ import os
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
 
 
 def call_llm(system_prompt: str, user_message: str) -> str:
@@ -16,6 +16,6 @@ def call_llm(system_prompt: str, user_message: str) -> str:
             {"role": "user", "content": user_message},
         ],
         temperature=0.3,
-        max_tokens=1500,
+        max_completion_tokens=1500,
     )
     return response.choices[0].message.content
