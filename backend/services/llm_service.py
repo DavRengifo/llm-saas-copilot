@@ -16,6 +16,6 @@ def call_llm(system_prompt: str, user_message: str) -> str:
             {"role": "user", "content": user_message},
         ],
         temperature=0.3,
-        max_tokens=1500,
+        max_completion_tokens=1500,
     )
     return response.choices[0].message.content
