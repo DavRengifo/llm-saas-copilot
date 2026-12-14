@@ -64,7 +64,7 @@ LLM Copilot is built to be exactly that: a focused, API-first, task-specific AI 
 | Summarize a 30-min meeting | ~20 minutes | ~2 seconds | ~$0.005 |
 | Extract entities from 10 contracts | ~1 hour | ~5 seconds | ~$0.03 |
 
-The underlying model (`gpt-4o-mini`) costs a fraction of a cent per request. The value delivered per request is measured in hours of human time saved.
+The underlying model (`gpt-5.4-mini`) costs a fraction of a cent per request. The value delivered per request is measured in hours of human time saved.
 
 ---
 
@@ -286,7 +286,7 @@ The frontend is a React 19 + TypeScript app built with Vite. Key decisions:
 |---|---|---|
 | Web framework | FastAPI | Native async, Pydantic integration, automatic OpenAPI docs at `/docs` — zero boilerplate for a JSON API |
 | Validation library | Pydantic v2 | Used for both request input AND LLM output validation. One schema, two uses. |
-| LLM provider | OpenAI SDK | Best instruction-following performance for structured output tasks. `gpt-4o-mini` hits the price/quality sweet spot |
+| LLM provider | OpenAI SDK | Best instruction-following performance for structured output tasks. `gpt-5.4-mini` hits the price/quality sweet spot |
 | Output parsing | `json.loads` + Pydantic | Simple and reliable. No LLM framework (LangChain etc.) — those add complexity without value for deterministic, non-agentic tasks |
 | Temperature | 0.3 | Lower = more deterministic = more stable JSON. We don't want creativity, we want consistency |
 | Frontend build tool | Vite | Sub-second HMR, native ESM, Vitest built-in. No reason to use Create React App or webpack |
